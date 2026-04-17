@@ -8,7 +8,7 @@ class QuantityLength {
         this.unit = unit;
     }
 
-    // Convert to base unit (feet)
+    // Convert to feet
     double toFeet() {
         if (unit.equals("feet")) {
             return value;
@@ -25,15 +25,12 @@ class QuantityLength {
     }
 }
 
-public class Quantity_Measurement_App {
-
+public class Main {
     public static void main(String[] args) {
 
-        // Create quantities
         QuantityLength q1 = new QuantityLength(1, "feet");
         QuantityLength q2 = new QuantityLength(12, "inches");
 
-        // Compare
         boolean result = q1.equals(q2);
 
         System.out.println("Are quantities equal? " + result);
