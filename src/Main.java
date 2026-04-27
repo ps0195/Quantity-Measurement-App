@@ -16,32 +16,60 @@ enum LengthUnit {
 }
 
 class QuantityLength {
+    private final double value;
+    private final LengthUnit unit;
 
-    public static double convert(double value, LengthUnit sourceUnit, LengthUnit targetUnit) {
-        // Validation
+    public QuantityLength(double value, LengthUnit unit) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException("Value must be finite");
         }
-        if (sourceUnit == null || targetUnit == null) {
-            throw new IllegalArgumentException("Units cannot be null");
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit cannot be null");
+        }
+        this.value = value;
+        this.unit = unit;
+    }
+
+    public double getValue() {
+        return value;
+    }
+
+    public LengthUnit getUnit() {
+        return unit;
+    }
+
+    // Convert this quantity to feet (base unit)
+    private double toFeet() {
+        return value * unit.getConversionFactor();
+    }
+
+    // Static add method
+    public static QuantityLength add(QuantityLength l1, QuantityLength l2) {
+        if (l1 == null || l2 == null) {
+            throw new IllegalArgumentException("Lengths cannot be null");
         }
 
-        // Step 1: Convert source → base unit (feet)
-        double valueInFeet = value * sourceUnit.getConversionFactor();
+        // Step 1: Convert both to base unit (feet)
+        double feet1 = l1.toFeet();
+        double feet2 = l2.toFeet();
 
-        // Step 2: Convert base → target unit
-        double result = valueInFeet / targetUnit.getConversionFactor();
+        // Step 2: Add
+        double sumFeet = feet1 + feet2;
 
-        return result;
+        // Step 3: Convert back to unit of first operand
+        double resultValue = sumFeet / l1.getUnit().getConversionFactor();
+
+        return new QuantityLength(resultValue, l1.getUnit());
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        double inches = QuantityLength.convert(2, LengthUnit.FEET, LengthUnit.INCHES);
-        System.out.println("2 feet = " + inches + " inches");
+        QuantityLength l1 = new QuantityLength(1, LengthUnit.FEET);
+        QuantityLength l2 = new QuantityLength(12, LengthUnit.INCHES);
 
-        double feet = QuantityLength.convert(100, LengthUnit.CENTIMETERS, LengthUnit.FEET);
-        System.out.println("100 cm = " + feet + " feet");
+        QuantityLength result = QuantityLength.add(l1, l2);
+
+        System.out.println("Result: " + result.getValue() + " " + result.getUnit());
     }
 }
